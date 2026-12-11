@@ -341,32 +341,32 @@ function Territory3DInner({ statesGeojson, data, hasQuery, unitLabel = 'registro
 
   return (
     <div className={`territory3d territory3d--${variant}${fullscreen ? ' is-fullscreen' : ''}`} ref={rootRef}>
-      <div className="territory3d-toolbar">
-        <div className="territory3d-breadcrumb" aria-label="Nível geográfico">
-          <button type="button" className="territory3d-crumb" onClick={backToNational} disabled={level === 'national'}>Brasil</button>
-          {level === 'national' && selectedItem && <><span aria-hidden="true">›</span><b>{territoryName(selectedItem, 'national')}</b></>}
-          {level === 'uf' && <><span aria-hidden="true">›</span><button type="button" className="territory3d-crumb" onClick={() => { setSelectedCode(null); tweenCamera({ zoom: 1, panX: 0, panY: 0 }, 450); }} disabled={!selectedItem}>{ufName}</button></>}
-          {level === 'uf' && selectedItem && <><span aria-hidden="true">›</span><b>{territoryName(selectedItem, 'uf')}</b></>}
-        </div>
-        <div className="territory3d-controls">
-          <label className="territory3d-select">
-            <span>Indicador</span>
-            <select value={indicator} onChange={event => setIndicator(event.target.value)}>
-              <option value="count">Contagem de registros</option>
-              <option value="share">Participação na consulta (%)</option>
-            </select>
-          </label>
-          <button type="button" className="territory3d-iconbtn" aria-label="Aproximar" onClick={() => zoomBy(1.2)}><Plus size={16} /></button>
-          <button type="button" className="territory3d-iconbtn" aria-label="Afastar" onClick={() => zoomBy(1 / 1.2)}><Minus size={16} /></button>
-          <button type="button" className="territory3d-textbtn" onClick={resetCamera}><RotateCcw size={14} /> Redefinir vista</button>
-          <button type="button" className="territory3d-iconbtn" aria-label={fullscreen ? 'Sair da tela cheia' : 'Expandir em tela cheia'} aria-pressed={fullscreen} onClick={toggleFullscreen}>{fullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}</button>
-          {level === 'national' && selectedItem && (
-            <button type="button" className="territory3d-textbtn" onClick={() => openUf(selectedItem.code)}>
-              Ver municípios de {territorySigla(selectedItem.code, 'national')}
-            </button>
-          )}
-        </div>
-      </div>
+      {variant !== 'hero' && <div className="territory3d-toolbar">
+              <div className="territory3d-breadcrumb" aria-label="Nível geográfico">
+                <button type="button" className="territory3d-crumb" onClick={backToNational} disabled={level === 'national'}>Brasil</button>
+                {level === 'national' && selectedItem && <><span aria-hidden="true">›</span><b>{territoryName(selectedItem, 'national')}</b></>}
+                {level === 'uf' && <><span aria-hidden="true">›</span><button type="button" className="territory3d-crumb" onClick={() => { setSelectedCode(null); tweenCamera({ zoom: 1, panX: 0, panY: 0 }, 450); }} disabled={!selectedItem}>{ufName}</button></>}
+                {level === 'uf' && selectedItem && <><span aria-hidden="true">›</span><b>{territoryName(selectedItem, 'uf')}</b></>}
+              </div>
+              <div className="territory3d-controls">
+                <label className="territory3d-select">
+                  <span>Indicador</span>
+                  <select value={indicator} onChange={event => setIndicator(event.target.value)}>
+                    <option value="count">Contagem de registros</option>
+                    <option value="share">Participação na consulta (%)</option>
+                  </select>
+                </label>
+                <button type="button" className="territory3d-iconbtn" aria-label="Aproximar" onClick={() => zoomBy(1.2)}><Plus size={16} /></button>
+                <button type="button" className="territory3d-iconbtn" aria-label="Afastar" onClick={() => zoomBy(1 / 1.2)}><Minus size={16} /></button>
+                <button type="button" className="territory3d-textbtn" onClick={resetCamera}><RotateCcw size={14} /> Redefinir vista</button>
+                <button type="button" className="territory3d-iconbtn" aria-label={fullscreen ? 'Sair da tela cheia' : 'Expandir em tela cheia'} aria-pressed={fullscreen} onClick={toggleFullscreen}>{fullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}</button>
+                {level === 'national' && selectedItem && (
+                  <button type="button" className="territory3d-textbtn" onClick={() => openUf(selectedItem.code)}>
+                    Ver municípios de {territorySigla(selectedItem.code, 'national')}
+                  </button>
+                )}
+              </div>
+            </div>}
 
       <div className="territory3d-body">
         <div className="territory3d-stage" ref={containerRef}>
@@ -407,6 +407,24 @@ function Territory3DInner({ statesGeojson, data, hasQuery, unitLabel = 'registro
         </div>
 
         <aside className="territory3d-side">
+          {variant === 'hero' && (
+            <section className="territory3d-utility-panel" aria-label="Controles do mapa">
+              <div className="territory3d-breadcrumb" aria-label="Nível geográfico">
+                <button type="button" className="territory3d-crumb" onClick={backToNational} disabled={level === 'national'}>Brasil</button>
+                {level === 'national' && selectedItem && <><span aria-hidden="true">›</span><b>{territoryName(selectedItem, 'national')}</b></>}
+                {level === 'uf' && <><span aria-hidden="true">›</span><button type="button" className="territory3d-crumb" onClick={() => { setSelectedCode(null); tweenCamera({ zoom: 1, panX: 0, panY: 0 }, 450); }} disabled={!selectedItem}>{ufName}</button></>}
+                {level === 'uf' && selectedItem && <><span aria-hidden="true">›</span><b>{territoryName(selectedItem, 'uf')}</b></>}
+              </div>
+              <label className="territory3d-select"><span>Indicador</span><select value={indicator} onChange={event => setIndicator(event.target.value)}><option value="count">Contagem de registros</option><option value="share">Participação na consulta (%)</option></select></label>
+              <div className="territory3d-utility-actions">
+                <button type="button" className="territory3d-iconbtn" aria-label="Aproximar" onClick={() => zoomBy(1.2)}><Plus size={16} /></button>
+                <button type="button" className="territory3d-iconbtn" aria-label="Afastar" onClick={() => zoomBy(1 / 1.2)}><Minus size={16} /></button>
+                <button type="button" className="territory3d-textbtn" onClick={resetCamera}><RotateCcw size={14} /> Redefinir</button>
+                <button type="button" className="territory3d-iconbtn" aria-label={fullscreen ? 'Sair da tela cheia' : 'Expandir em tela cheia'} aria-pressed={fullscreen} onClick={toggleFullscreen}>{fullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}</button>
+                {level === 'national' && selectedItem && <button type="button" className="territory3d-textbtn" onClick={() => openUf(selectedItem.code)}>Municípios de {territorySigla(selectedItem.code, 'national')}</button>}
+              </div>
+            </section>
+          )}
           <section className="territory3d-legend" aria-label="Legenda">
             <h3>Legenda · {indicator === 'share' ? 'participação na consulta' : unitLabel}</h3>
             {scale.max > 0 ? legend.map((entry, index) => (
@@ -437,32 +455,34 @@ function Territory3DInner({ statesGeojson, data, hasQuery, unitLabel = 'registro
             </section>
           )}
 
-          <section className="territory3d-detail" aria-live="polite">
-            {selectedItem ? (
-              <>
-                <h3>{territoryName(selectedItem, level)}</h3>
-                <dl>
-                  <dt>Código IBGE</dt><dd>{selectedItem.code}</dd>
-                  <dt>UF</dt><dd>{territorySigla(selectedItem.code, level) || '—'}</dd>
-                  <dt>Situação</dt><dd>{valueText(selectedItem, indicator, unitLabel)}</dd>
-                  <dt>Indicador</dt><dd>{indicator === 'share' ? 'Participação do território no total mapeado da consulta' : `Contagem de ${unitLabel}`}</dd>
-                  <dt>Incidência e mortalidade</dt><dd>Não calculadas: não há população de referência integrada à consulta.</dd>
-                  <dt>Período analisado</dt><dd>{yearsText}</dd>
-                  <dt>Filtros ativos</dt><dd>{filtersText}</dd>
-                  <dt>Fonte</dt><dd>{context.sourceLabel || 'Não informada'}{context.endpoint ? ` · ${context.endpoint}` : ''}</dd>
-                  <dt>Consultado em</dt><dd>{formatDateTime(context.fetchedAt)}</dd>
-                </dl>
-                {context.privacyNote && <p className="territory3d-legend-note">{context.privacyNote}</p>}
-              </>
-            ) : (
-              <p className="territory3d-legend-note">Selecione um território no mapa para ver seus dados, período, filtros e fonte.</p>
-            )}
-            {data.unmappedRecords > 0 && (
-              <p className="territory3d-legend-note">{formatIndicator(data.unmappedRecords, 'count')} registros da página não puderam ser associados a uma UF e ficam fora do mapa.</p>
-            )}
-          </section>
+
         </aside>
       </div>
+
+      {variant === 'hero' && <section className={`territory3d-detail ${variant === 'hero' ? 'territory3d-detail--below' : ''}`} aria-live="polite">
+                  {selectedItem ? (
+                    <>
+                      <h3>{territoryName(selectedItem, level)}</h3>
+                      <dl>
+                        <dt>Código IBGE</dt><dd>{selectedItem.code}</dd>
+                        <dt>UF</dt><dd>{territorySigla(selectedItem.code, level) || '—'}</dd>
+                        <dt>Situação</dt><dd>{valueText(selectedItem, indicator, unitLabel)}</dd>
+                        <dt>Indicador</dt><dd>{indicator === 'share' ? 'Participação do território no total mapeado da consulta' : `Contagem de ${unitLabel}`}</dd>
+                        <dt>Incidência e mortalidade</dt><dd>Não calculadas: não há população de referência integrada à consulta.</dd>
+                        <dt>Período analisado</dt><dd>{yearsText}</dd>
+                        <dt>Filtros ativos</dt><dd>{filtersText}</dd>
+                        <dt>Fonte</dt><dd>{context.sourceLabel || 'Não informada'}{context.endpoint ? ` · ${context.endpoint}` : ''}</dd>
+                        <dt>Consultado em</dt><dd>{formatDateTime(context.fetchedAt)}</dd>
+                      </dl>
+                      {context.privacyNote && <p className="territory3d-legend-note">{context.privacyNote}</p>}
+                    </>
+                  ) : (
+                    <p className="territory3d-legend-note">Selecione um território no mapa para ver seus dados, período, filtros e fonte.</p>
+                  )}
+                  {data.unmappedRecords > 0 && (
+                    <p className="territory3d-legend-note">{formatIndicator(data.unmappedRecords, 'count')} registros da página não puderam ser associados a uma UF e ficam fora do mapa.</p>
+                  )}
+                </section>}
 
       <details className="territory3d-table">
         <summary>Tabela de territórios ({tableRows.length}) · alternativa textual ao mapa</summary>
