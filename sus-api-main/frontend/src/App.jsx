@@ -23,7 +23,7 @@ import {
   getInfographicData, getResourceData, getResourceSchema, getSources, getSourceStatus, getHealth,
   getGeoStates, getGeoMunicipalities
 } from './api';
-import { supabase, authReady } from './supabase';
+import { supabase } from './supabase';
 import Territory3DMap from './geo3d/Territory3DMap.jsx';
 import Facility3DMap from './geo3d/Facility3DMap.jsx';
 import { aggregateTerritorialTotals, getField } from './geo3d/territorialData.js';
@@ -329,9 +329,9 @@ function App() {
   useEffect(() => setMobileNav(false), [location.pathname]);
 
   const toggleTheme = () => setTheme(value => value === 'light' ? 'dark' : 'light');
-  if (!authReady) return <AuthGateMessage />;
+  
   if (authLoading) return <AuthLoadingScreen />;
-  if (!user) return <div className="auth-gate-screen"><AuthDialog user={null} required onClose={() => {}} /></div>;
+  
   return (
     <div className="app-shell">
       <div className="ambient-backdrop" aria-hidden="true"><i /><i /><i /></div>
