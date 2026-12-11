@@ -70,7 +70,7 @@ function facilityPoint(row, index) {
     lat, lng, raw: row
   };
 }
-function downloadCsv(rows, name = 'acolhesus-consulta.csv', metadata = {}) {
+function downloadCsv(rows, name = 'saude-em-dados-consulta.csv', metadata = {}) {
   if (!rows.length) return;
   const blob = new Blob(['\ufeff', buildSafeCsv(rows, metadata)], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
@@ -340,9 +340,9 @@ function App() {
         <header className={`topbar ${mobileNav ? 'topbar-menu-open' : ''} ${scrolled ? 'topbar-scrolled' : ''}`}>
           <div className="topbar-inner">
             <div className="topbar-brand-group">
-              <Link to="/" className="brand-lockup" aria-label="acolheSUS — início">
+              <Link to="/" className="brand-lockup" aria-label="Saúde em Dados — início">
                 <span className="brand-emblem"><img src="/healthdata-logo-mark.webp" alt="" /></span>
-                <span><strong>acolheSUS</strong><small>DADOS PÚBLICOS · SAÚDE</small></span>
+                <span><strong>Saúde em Dados</strong><small>DADOS PÚBLICOS · SAÚDE</small></span>
               </Link>
               <span className="breadcrumb" aria-live="polite">
                 <span className="breadcrumb-separator">/</span>
@@ -404,7 +404,7 @@ function App() {
             <Route path="*" element={<NotFound />} />
           </Routes>
         </div>
-        <footer className="global-footer"><span>© {new Date().getFullYear()} acolheSUS</span><span>Dados públicos · Transparência · LGPD</span><a href="https://dadosabertos.saude.gov.br/" target="_blank" rel="noreferrer">Portal de Dados Abertos do SUS <ExternalLink size={12} /></a></footer>
+        <footer className="global-footer"><span>© {new Date().getFullYear()} Saúde em Dados</span><span>Dados públicos · Transparência · LGPD</span><a href="https://dadosabertos.saude.gov.br/" target="_blank" rel="noreferrer">Portal de Dados Abertos do SUS <ExternalLink size={12} /></a></footer>
       </main>
       {authOpen && <AuthDialog user={user} onClose={() => setAuthOpen(false)} />}
     </div>
@@ -428,7 +428,7 @@ function ErrorPanel({ error, onRetry, resource, filters = {} }) {
     && Boolean(filters?.nu_ano)
     && ['UPSTREAM_TIMEOUT', 'UPSTREAM_UNAVAILABLE', 'UPSTREAM_INVALID_RESPONSE'].includes(error?.code);
   const help = dengueYearUnavailable
-    ? 'A API DEMAS de Dengue não está concluindo consultas filtradas por ano. O Ministério da Saúde publica os arquivos anuais do SINAN em separado; esse arquivo é um pacote de microdados e ainda não é importado automaticamente pelo HealthData Brasil.'
+    ? 'A API DEMAS de Dengue não está concluindo consultas filtradas por ano. O Ministério da Saúde publica os arquivos anuais do SINAN em separado; esse arquivo é um pacote de microdados e ainda não é importado automaticamente pelo Saúde em Dados.'
     : error?.code === 'INVALID_DATE' || error?.code === 'INVALID_QUERY_PARAMETER' || error?.code === 'UPSTREAM_INVALID_FILTER'
     ? 'Revise os filtros selecionados. Datas devem seguir o padrão AAAA-MM-DD; os campos avançados podem ficar vazios.'
     : error?.code === 'UPSTREAM_RATE_LIMIT'
@@ -1093,7 +1093,7 @@ function ResourceExplorer({ initialResource, allowedResources, user, onOpenAuth,
       </button>
       <div className="filter-secondary-actions">
         <button className="btn-outline-custom" onClick={save}><HeartPulse size={14} /> Salvar consulta</button>
-        {rows.length > 0 && <button className="btn-outline-custom" onClick={() => downloadCsv(rows, 'acolhesus-consulta.csv', csvMetadata)}><Download size={14} /> Exportar CSV</button>}
+        {rows.length > 0 && <button className="btn-outline-custom" onClick={() => downloadCsv(rows, 'saude-em-dados-consulta.csv', csvMetadata)}><Download size={14} /> Exportar CSV</button>}
         <button className="btn-outline-custom" onClick={() => { setParams({}); setResult(null); setError(null); }}><RefreshCw size={14} /> Limpar</button>
       </div>
       {saveMessage && <div className="save-feedback" role="status"><CheckCircle2 size={14} />{saveMessage}</div>}
@@ -1281,7 +1281,7 @@ function AnalyticsPage() {
         <article className="infographic-story-card infographic-story-secondary"><span className="eyebrow">COMPOSIÇÃO EM DESTAQUE</span><div className="infographic-story-value">{leadingCategory?.name || '—'}</div><p>{leadingCategory ? `Categoria com maior valor no conjunto exibido: ${formatNumber(leadingCategory.value)}. A leitura se limita à página consultada.` : (dimensions.composition?.reason || 'Nenhuma categoria foi reconhecida na resposta atual.')}</p></article>
         <article className="infographic-method-card"><ShieldCheck size={19} /><div><b>Como ler estes números</b><p>Este infográfico descreve somente o recorte devolvido pela fonte. Não representa automaticamente totais nacionais, incidência, cobertura vacinal ou risco populacional.</p></div></article>
       </section>
-      <div className="infographic-actions"><button type="button" className="btn-outline-custom" onClick={() => setShowTable(value => !value)}><ClipboardList size={14} /> {showTable ? 'Ocultar tabela de dados' : 'Ver tabela de dados'}</button><button type="button" className="btn-outline-custom" onClick={() => downloadCsv(rows, 'acolhesus-infografico.csv', { 'Fonte': result.source?.label, 'Referência': result.source?.competence, 'Consultado em': result.fetchedAt, 'Nota': analytics?.note })}><Download size={14} /> Exportar dados CSV</button><button type="button" className="btn-primary-custom" onClick={printReport}><Download size={14} /> Imprimir / salvar PDF</button></div>
+      <div className="infographic-actions"><button type="button" className="btn-outline-custom" onClick={() => setShowTable(value => !value)}><ClipboardList size={14} /> {showTable ? 'Ocultar tabela de dados' : 'Ver tabela de dados'}</button><button type="button" className="btn-outline-custom" onClick={() => downloadCsv(rows, 'saude-em-dados-infografico.csv', { 'Fonte': result.source?.label, 'Referência': result.source?.competence, 'Consultado em': result.fetchedAt, 'Nota': analytics?.note })}><Download size={14} /> Exportar dados CSV</button><button type="button" className="btn-primary-custom" onClick={printReport}><Download size={14} /> Imprimir / salvar PDF</button></div>
       {showTable && <section className="infographic-table-panel"><div className="table-heading"><b>Registros que originaram as visualizações</b><span>{formatNumber(rows.length)} linhas nesta página</span></div>{rows.length ? <DataTable rows={rows.slice(0, 100)} /> : <div className="infographic-chart-empty">A fonte não retornou linhas para exibição.</div>}</section>}
       {result.privacy?.suppressedGroups > 0 && <div className="methodology-warning"><ShieldCheck size={16} /><span>{formatNumber(result.privacy.suppressedGroups)} grupos foram omitidos por regra de privacidade. Nenhum valor foi reconstruído ou estimado.</span></div>}
     </>}
@@ -1408,7 +1408,7 @@ function AuthDialog({ user, onClose, required = false }) {
   };
   const logout = async () => { if (supabase) await supabase.auth.signOut(); onClose(); };
   const title = mode === 'login' ? 'Acesse sua conta' : mode === 'signup' ? 'Criar conta' : 'Recuperar acesso';
-  return <div className="dialog-backdrop" role="presentation" onMouseDown={event => !required && event.target === event.currentTarget && onClose()}><div className="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="auth-title"><div className="auth-brand-lockup"><img src="/healthdata-logo-mark.webp" alt="" /><span><strong>acolheSUS</strong></span></div>{!required && <button className="dialog-close" onClick={onClose} aria-label="Fechar"><X size={18} /></button>}{user ? <><span className="auth-icon"><Users size={22} /></span><h2 id="auth-title">Sua conta</h2><p className="auth-subtitle">Sessão conectada como {user.email}.</p><button className="btn-outline-custom w-100 justify-content-center" onClick={logout}><LogOut size={15} /> Sair da conta</button></> : <><span className="auth-icon"><ShieldCheck size={22} /></span><h2 id="auth-title">{title}</h2><p className="auth-subtitle">Salve filtros e consultas para continuar sua análise depois.</p>{mode !== 'reset' && <><button type="button" className="btn-outline-custom w-100 justify-content-center" onClick={signInWithGoogle} disabled={loading}><Globe2 size={15} /> Continuar com Google</button><div className="auth-divider"><span>ou continue com e-mail</span></div></>}<form onSubmit={submit}><div className="field-wrap"><label htmlFor="auth-email">E-mail</label><input id="auth-email" type="email" className="form-control" required value={email} onChange={event => setEmail(event.target.value)} /></div>{mode !== 'reset' && <div className="field-wrap"><label htmlFor="auth-password">Senha</label><input id="auth-password" type="password" minLength="8" className="form-control" required value={password} onChange={event => setPassword(event.target.value)} /></div>}<button className="btn-primary-custom w-100 justify-content-center" disabled={loading}>{loading ? <span className="spinner-border spinner-border-sm" /> : <LogIn size={15} />}{mode === 'login' ? 'Entrar' : mode === 'signup' ? 'Cadastrar' : 'Enviar instruções'}</button></form><div className="auth-mode-links"><button className="auth-mode-toggle" onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setMessage(''); }}>{mode === 'login' ? 'Ainda não tem conta? Criar acesso' : 'Voltar para entrar'}</button>{mode === 'login' && <button className="auth-mode-toggle" onClick={() => { setMode('reset'); setMessage(''); }}>Esqueci minha senha</button>}</div></>}{message && <div className="auth-message" role="status">{message}</div>}{!authReady && <small className="auth-config-note">Autenticação aguardando as variáveis públicas do Supabase.</small>}</div></div>;
+  return <div className="dialog-backdrop" role="presentation" onMouseDown={event => !required && event.target === event.currentTarget && onClose()}><div className="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="auth-title"><div className="auth-brand-lockup"><img src="/healthdata-logo-mark.webp" alt="" /><span><strong>Saúde em Dados</strong></span></div>{!required && <button className="dialog-close" onClick={onClose} aria-label="Fechar"><X size={18} /></button>}{user ? <><span className="auth-icon"><Users size={22} /></span><h2 id="auth-title">Sua conta</h2><p className="auth-subtitle">Sessão conectada como {user.email}.</p><button className="btn-outline-custom w-100 justify-content-center" onClick={logout}><LogOut size={15} /> Sair da conta</button></> : <><span className="auth-icon"><ShieldCheck size={22} /></span><h2 id="auth-title">{title}</h2><p className="auth-subtitle">Salve filtros e consultas para continuar sua análise depois.</p>{mode !== 'reset' && <><button type="button" className="btn-outline-custom w-100 justify-content-center" onClick={signInWithGoogle} disabled={loading}><Globe2 size={15} /> Continuar com Google</button><div className="auth-divider"><span>ou continue com e-mail</span></div></>}<form onSubmit={submit}><div className="field-wrap"><label htmlFor="auth-email">E-mail</label><input id="auth-email" type="email" className="form-control" required value={email} onChange={event => setEmail(event.target.value)} /></div>{mode !== 'reset' && <div className="field-wrap"><label htmlFor="auth-password">Senha</label><input id="auth-password" type="password" minLength="8" className="form-control" required value={password} onChange={event => setPassword(event.target.value)} /></div>}<button className="btn-primary-custom w-100 justify-content-center" disabled={loading}>{loading ? <span className="spinner-border spinner-border-sm" /> : <LogIn size={15} />}{mode === 'login' ? 'Entrar' : mode === 'signup' ? 'Cadastrar' : 'Enviar instruções'}</button></form><div className="auth-mode-links"><button className="auth-mode-toggle" onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setMessage(''); }}>{mode === 'login' ? 'Ainda não tem conta? Criar acesso' : 'Voltar para entrar'}</button>{mode === 'login' && <button className="auth-mode-toggle" onClick={() => { setMode('reset'); setMessage(''); }}>Esqueci minha senha</button>}</div></>}{message && <div className="auth-message" role="status">{message}</div>}{!authReady && <small className="auth-config-note">Autenticação aguardando as variáveis públicas do Supabase.</small>}</div></div>;
 }
 function NotFound() { return <div className="empty-state not-found"><CircleHelp size={30} /><b>Página não encontrada</b><Link to="/">Voltar ao início <ArrowRight size={14} /></Link></div>; }
 
