@@ -23,7 +23,7 @@ import {
   getInfographicData, getResourceData, getResourceSchema, getSources, getSourceStatus, getHealth,
   getGeoStates, getGeoMunicipalities
 } from './api';
-import { supabase } from './supabase';
+import { supabase, authReady } from './supabase';
 import Territory3DMap from './geo3d/Territory3DMap.jsx';
 import Facility3DMap from './geo3d/Facility3DMap.jsx';
 import { aggregateTerritorialTotals, getField } from './geo3d/territorialData.js';
