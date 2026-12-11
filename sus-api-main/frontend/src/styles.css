@@ -819,3 +819,8 @@ button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 .source-endpoint-item>small{grid-column:1/-1;color:var(--muted);font-size:8px}
 :root[data-theme="dark"] .source-endpoint-item{background:rgba(17,42,61,.65)}
 @media(max-width:680px){.source-endpoint-status{padding:13px}.source-endpoint-heading{flex-direction:column}.source-endpoint-grid{grid-template-columns:1fr}}
+
+/* SVG inline da marca: não depende de arquivo externo */
+.brand-emblem svg{display:block;width:100%;height:100%;min-width:0;min-height:0;border-radius:8px}
+.auth-brand-lockup svg{display:block;width:42px;height:42px;flex:none}
+.infographic-welcome-mark svg{display:block;width:100%;height:100%;padding:8px}
