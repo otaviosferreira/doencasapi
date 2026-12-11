@@ -876,3 +876,65 @@ html,body,#root{min-height:100%;} body{background:linear-gradient(135deg,#e5e5e3
  .page-content{padding-left:10px!important;padding-right:10px!important}
  .filter-panel,.explorer-results,.data-query-card,.epidemiology-map-card{padding:14px!important}
 }
+
+
+/* Correção de overflow: formulários e painéis nunca exigem rolagem horizontal */
+.explorer-layout,.explorer-layout>*,
+.filter-panel,.explorer-results,.map-explorer-layout,.map-explorer-results,
+.filter-panel form,.filter-panel .dynamic-fields,.filter-panel .field-wrap,
+.filter-panel .filter-panel-heading,.filter-panel .filter-secondary-actions{
+  min-width:0!important;max-width:100%!important;box-sizing:border-box;
+}
+.explorer-layout{width:100%;grid-template-columns:minmax(260px, minmax(0, .34fr)) minmax(0, .66fr)!important;align-items:start}
+.filter-panel{width:100%;overflow:hidden!important}
+.filter-panel-heading{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.filter-panel-heading>div:last-of-type{min-width:0;flex:1 1 150px}
+.filter-panel-heading small{display:block;white-space:normal;overflow-wrap:anywhere}
+.filter-panel .field-wrap,.filter-panel .form-control,.filter-panel .form-select,
+.filter-panel input,.filter-panel select,.filter-panel textarea{width:100%;min-width:0;max-width:100%}
+.filter-panel .query-help-line{display:flex;align-items:flex-start;gap:9px;white-space:normal;overflow-wrap:anywhere}
+.filter-panel .query-help-line svg{flex:0 0 auto;margin-top:3px}
+.filter-panel .dynamic-fields,.filter-panel .advanced-filter-grid{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;width:100%;
+}
+.filter-panel .filter-secondary-actions{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:8px!important;width:100%;overflow:visible!important;
+}
+.filter-panel .filter-secondary-actions button{
+ min-width:0!important;width:100%!important;max-width:100%;justify-content:center;
+ white-space:normal!important;overflow-wrap:anywhere;padding:9px 8px!important;
+}
+.filter-panel .filter-secondary-actions button:first-child:nth-last-child(1){grid-column:1/-1}
+.filter-panel .query-main-button{width:100%;min-width:0;white-space:normal;line-height:1.35;padding:12px 10px}
+.filter-panel .source-technical-details,.filter-panel .advanced-filters{max-width:100%;overflow-wrap:anywhere}
+.filter-panel .advanced-filters summary{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.explorer-results{width:100%;min-width:0;overflow:hidden}
+.map-explorer-layout{grid-template-columns:minmax(250px,300px) minmax(0,1fr)!important}
+.map-explorer-results .map-stage-section,.map-explorer-results .map-frame,
+.map-explorer-results .map-frame-immersive{width:100%;min-width:0;max-width:100%}
+@media(max-width:1100px){
+ .explorer-layout,.map-explorer-layout{grid-template-columns:minmax(0,1fr)!important}
+ .filter-panel{position:static!important}
+ .filter-panel .dynamic-fields,.filter-panel .advanced-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .filter-panel .filter-secondary-actions{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(max-width:600px){
+ .page-content{overflow-x:clip!important}
+ .explorer-layout,.map-explorer-layout{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px!important}
+ .filter-panel,.explorer-results{padding:14px!important;border-radius:12px!important}
+ .filter-panel .dynamic-fields,.filter-panel .advanced-filter-grid{grid-template-columns:minmax(0,1fr)!important}
+ .filter-panel .filter-secondary-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .filter-panel .filter-secondary-actions button{font-size:12px!important}
+ .filter-panel .query-help-line{font-size:12px!important;line-height:1.5!important}
+ .map-frame-immersive{height:62vh!important;min-height:360px!important}
+ .map-command-strip{border-radius:12px!important;align-items:stretch!important}
+ .map-command-search{width:100%;min-width:0}
+ .map-command-search input{width:100%;min-width:0}
+ .map-command-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:6px}
+}
+@media(max-width:360px){
+ .filter-panel .filter-secondary-actions{grid-template-columns:minmax(0,1fr)!important}
+ .filter-panel .filter-secondary-actions button{grid-column:1!important}
+ .filter-panel-heading .query-step-chip{margin-left:auto}
+}
