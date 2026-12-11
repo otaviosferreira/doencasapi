@@ -456,6 +456,28 @@ function Territory3DInner({ statesGeojson, data, hasQuery, unitLabel = 'registro
           )}
 
 
+          {variant !== 'hero' && (
+            <section className="territory3d-detail" aria-live="polite">
+              {selectedItem ? (
+                <>
+                  <h3>{territoryName(selectedItem, level)}</h3>
+                  <dl>
+                    <dt>Código IBGE</dt><dd>{selectedItem.code}</dd>
+                    <dt>UF</dt><dd>{territorySigla(selectedItem.code, level) || '—'}</dd>
+                    <dt>Situação</dt><dd>{valueText(selectedItem, indicator, unitLabel)}</dd>
+                    <dt>Indicador</dt><dd>{indicator === 'share' ? 'Participação do território no total mapeado da consulta' : `Contagem de ${unitLabel}`}</dd>
+                    <dt>Incidência e mortalidade</dt><dd>Não calculadas: não há população de referência integrada à consulta.</dd>
+                    <dt>Período analisado</dt><dd>{yearsText}</dd>
+                    <dt>Filtros ativos</dt><dd>{filtersText}</dd>
+                    <dt>Fonte</dt><dd>{context.sourceLabel || 'Não informada'}{context.endpoint ? ` · ${context.endpoint}` : ''}</dd>
+                    <dt>Consultado em</dt><dd>{formatDateTime(context.fetchedAt)}</dd>
+                  </dl>
+                  {context.privacyNote && <p className="territory3d-legend-note">{context.privacyNote}</p>}
+                </>
+              ) : <p className="territory3d-legend-note">Selecione um território no mapa para ver seus dados, período, filtros e fonte.</p>}
+              {data.unmappedRecords > 0 && <p className="territory3d-legend-note">{formatIndicator(data.unmappedRecords, 'count')} registros da página não puderam ser associados a uma UF e ficam fora do mapa.</p>}
+            </section>
+          )}
         </aside>
       </div>
 
