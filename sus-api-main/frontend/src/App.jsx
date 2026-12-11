@@ -729,6 +729,7 @@ function FacilityMap({ rows, full = false, user, onOpenAuth, filters = {}, mapVi
   const [mapView, setMapView] = useState({ center_lat: -14.2, center_lng: -51.9, zoom: 4 });
   const [mapSaveMessage, setMapSaveMessage] = useState('');
   const [facilitySearch, setFacilitySearch] = useState('');
+  const [selectedUf, setSelectedUf] = useState('');
   const [mode, setMode] = useState(() => (mapViewId ? '2d' : '3d'));
   const [modeNotice, setModeNotice] = useState('');
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -745,10 +746,17 @@ function FacilityMap({ rows, full = false, user, onOpenAuth, filters = {}, mapVi
   const allPoints = useMemo(() => rows.map(facilityPoint).filter(Boolean), [rows]);
   const matchingPoints = useMemo(() => {
     const term = facilitySearch.trim().toLocaleLowerCase('pt-BR');
-    if (!term) return allPoints;
-    return allPoints.filter(point => [point.name, point.category, point.city, point.uf, point.id]
-      .some(value => String(value || '').toLocaleLowerCase('pt-BR').includes(term)));
-  }, [allPoints, facilitySearch]);
+    return allPoints.filter(point => {
+      const rawUf = String(point.uf || '').trim().toUpperCase();
+      const code = rawUf.replace(/\\D/g, '').slice(-2).padStart(2, '0');
+      const abbreviation = UF_OPTIONS.find(([ufCode]) => ufCode === code)?.[1] || rawUf;
+      const matchesUf = !selectedUf || abbreviation === selectedUf
+        || rawUf === selectedUf || UF_NAMES_BY_ABBR[selectedUf]?.toLocaleUpperCase('pt-BR') === rawUf;
+      const matchesText = !term || [point.name, point.category, point.city, point.uf, point.id]
+        .some(value => String(value || '').toLocaleLowerCase('pt-BR').includes(term));
+      return matchesUf && matchesText;
+    });
+  }, [allPoints, facilitySearch, selectedUf]);
   const points = useMemo(() => matchingPoints.slice(0, 1500), [matchingPoints]);
   const captureMapView = useCallback(view => setMapView(view), []);
   const restoreLayers = useCallback(layers => setShowHeat(Boolean(layers?.find(layer => layer.key === 'facility-density')?.enabled)), []);
@@ -777,7 +785,16 @@ function FacilityMap({ rows, full = false, user, onOpenAuth, filters = {}, mapVi
   const missingCoordinates = Math.max(0, rows.length - allPoints.length);
   return <>
     <div className="map-command-strip">
-      <label className="map-command-search"><Search size={17} /><input value={facilitySearch} onChange={event => setFacilitySearch(event.target.value)} placeholder="Buscar unidade, município, tipo ou CNES…" aria-label="Buscar estabelecimento no mapa" />{facilitySearch && <button type="button" onClick={() => setFacilitySearch('')} aria-label="Limpar busca"><X size={15} /></button>}</label>
+      <div className="map-command-filters">
+        <label className="map-command-state">
+          <span>Estado</span>
+          <select value={selectedUf} onChange={event => setSelectedUf(event.target.value)} aria-label="Filtrar estabelecimentos por estado">
+            <option value="">Todos os estados</option>
+            {UF_OPTIONS.map(([code, abbreviation]) => <option key={code} value={abbreviation}>{UF_NAMES_BY_CODE[code]} ({abbreviation})</option>)}
+          </select>
+        </label>
+        <label className="map-command-search"><Search size={17} /><input value={facilitySearch} onChange={event => setFacilitySearch(event.target.value)} placeholder="Buscar unidade, município, tipo ou CNES…" aria-label="Buscar estabelecimento no mapa" />{(facilitySearch || selectedUf) && <button type="button" onClick={() => { setFacilitySearch(''); setSelectedUf(''); }} aria-label="Limpar filtros"><X size={15} /></button>}</label>
+      </div>
       <div className="map-command-stats" aria-live="polite">
         <span><b>{formatNumber(matchingPoints.length)}</b><small>com coordenadas</small></span>
         <span><b>{formatNumber(rows.length)}</b><small>na consulta</small></span>
@@ -800,7 +817,7 @@ function FacilityMap({ rows, full = false, user, onOpenAuth, filters = {}, mapVi
       {mode === '2d' && <div className="map-floating-legend glass-panel"><span><i className="legend-point" /> Estabelecimento</span><span><i className="legend-cluster" /> Agrupamento</span></div>}
     </div>
     {modeNotice && <div className="methodology-warning"><AlertCircle size={16} /> {modeNotice}</div>}
-    <div className="map-attribution-note map-immersive-note">{matchingPoints.length > points.length ? `Exibindo ${formatNumber(points.length)} de ${formatNumber(matchingPoints.length)} estabelecimentos encontrados nesta página da consulta. ` : ''}{facilitySearch && matchingPoints.length === 0 ? 'Nenhum estabelecimento desta página corresponde à busca.' : ''} Marcadores usam apenas coordenadas publicadas na base consultada. A camada de concentração representa a distribuição dos estabelecimentos, não incidência de doenças.</div>
+    <div className="map-attribution-note map-immersive-note">{selectedUf ? `Filtro territorial: ${UF_NAMES_BY_ABBR[selectedUf]} (${selectedUf}). ` : 'Território: Brasil. '}{matchingPoints.length > points.length ? `Exibindo ${formatNumber(points.length)} de ${formatNumber(matchingPoints.length)} estabelecimentos encontrados nesta página da consulta. ` : ''}{(facilitySearch || selectedUf) && matchingPoints.length === 0 ? 'Nenhum estabelecimento desta página corresponde aos filtros selecionados. Tente outro estado ou remova os filtros.' : ''} Marcadores usam apenas coordenadas publicadas na base consultada. A camada de concentração representa a distribuição dos estabelecimentos, não incidência de doenças.</div>
   </>;
 }
 
