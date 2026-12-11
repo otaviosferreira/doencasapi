@@ -824,3 +824,38 @@ button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 .brand-emblem svg{display:block;width:100%;height:100%;min-width:0;min-height:0;border-radius:8px}
 .auth-brand-lockup svg{display:block;width:42px;height:42px;flex:none}
 .infographic-welcome-mark svg{display:block;width:100%;height:100%;padding:8px}
+
+
+/* Página inicial: controles ao lado do mapa e ficha territorial abaixo */
+.territory3d--hero .territory3d-body{grid-template-columns:minmax(0,1fr) 248px;gap:12px;align-items:stretch}
+.territory3d--hero .territory3d-stage{min-height:500px}
+.territory3d--hero .territory3d-side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.territory3d-utility-panel{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--glass-surface,var(--surface));box-shadow:inset 0 1px rgba(255,255,255,.65)}
+.territory3d-utility-panel .territory3d-breadcrumb{flex-wrap:wrap;line-height:1.45}
+.territory3d-utility-panel .territory3d-select{display:flex;flex-direction:column;align-items:stretch;gap:5px}
+.territory3d-utility-panel .territory3d-select select{width:100%;min-width:0}
+.territory3d-utility-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.territory3d-utility-actions .territory3d-textbtn{grid-column:1/-1}
+.territory3d--hero .territory3d-legend,.territory3d--hero .territory3d-rank{padding:12px}
+.territory3d-detail--below{margin-top:12px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--glass-surface,var(--surface));box-shadow:inset 0 1px rgba(255,255,255,.65)}
+.territory3d-detail--below h3{font:750 15px/1.25 Manrope,sans-serif;margin:0 0 12px;color:var(--text)}
+.territory3d-detail--below dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 18px;margin:0}
+.territory3d-detail--below dt{font-size:9px;color:var(--muted);font-weight:700}
+.territory3d-detail--below dd{margin:3px 0 0;font-size:10px;line-height:1.5;color:var(--text);overflow-wrap:anywhere}
+:root[data-theme="dark"] .territory3d-utility-panel,:root[data-theme="dark"] .territory3d-detail--below{background:rgba(20,34,50,.92);box-shadow:inset 0 1px rgba(255,255,255,.08)}
+@media(max-width:1000px){
+ .territory3d--hero .territory3d-body{grid-template-columns:minmax(0,1fr) 230px}
+ .territory3d-detail--below dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ .territory3d--hero .territory3d-body{grid-template-columns:1fr}
+ .territory3d--hero .territory3d-stage{min-height:0}
+ .territory3d--hero .territory3d-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .territory3d--hero .territory3d-utility-panel{grid-column:1/-1}
+ .territory3d--hero .territory3d-rank{min-width:0}
+ .territory3d-detail--below dl{grid-template-columns:1fr 1fr}
+}
+@media(max-width:480px){
+ .territory3d--hero .territory3d-side{grid-template-columns:1fr}
+ .territory3d-detail--below dl{grid-template-columns:1fr}
+}
