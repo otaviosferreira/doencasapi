@@ -527,6 +527,12 @@ function DashboardPage({ onOpenAuth }) {
     catch (error) { if (error.name !== 'AbortError') setQueryError(error); }
     finally { if (queryController.current === controller) setLoading(false); }
   };
+  // Carrega a fonte padrão automaticamente para que o mapa inicial já tenha
+  // resultados reais, sem exigir que a pessoa role até o formulário e clique em Consultar.
+  useEffect(() => {
+    if (schema && !data && !loading) run({});
+  }, [schema, selectedResource]);
+
   useEffect(() => () => queryController.current?.abort(), [selectedResource]);
   const rows = recordsFrom(data);
   const total = rows.length;
