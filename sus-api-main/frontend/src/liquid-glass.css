@@ -938,3 +938,15 @@ html,body,#root{min-height:100%;} body{background:linear-gradient(135deg,#e5e5e3
  .filter-panel .filter-secondary-actions button{grid-column:1!important}
  .filter-panel-heading .query-step-chip{margin-left:auto}
 }
+
+
+/* Infográfico: gráficos reais responsivos */
+.infographic-visual-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:18px 0}
+.infographic-chart-card{min-width:0;overflow:hidden;padding:20px;background:var(--surface,#fff);border:1px solid var(--line,#dedede);border-radius:18px;box-shadow:0 5px 16px rgba(30,30,30,.05)}
+.infographic-chart-card-wide{grid-column:1/-1}
+.infographic-chart-card .chart-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.infographic-chart-card .chart-title h3{margin:5px 0 0;font-size:17px;font-weight:700}
+.infographic-chart-canvas{width:100%;min-width:0;min-height:260px}
+.infographic-chart-empty{display:flex;align-items:center;justify-content:center;min-height:180px;padding:24px;text-align:center;color:var(--muted,#777);background:rgba(7,134,165,.045);border:1px dashed var(--line,#dedede);border-radius:12px;line-height:1.6}
+@media(max-width:900px){.infographic-visual-grid{grid-template-columns:minmax(0,1fr)}.infographic-chart-card-wide{grid-column:auto}}
+@media(max-width:600px){.infographic-chart-card{padding:14px;border-radius:12px}.infographic-chart-card .chart-title h3{font-size:15px}.infographic-chart-canvas{min-height:240px}}
