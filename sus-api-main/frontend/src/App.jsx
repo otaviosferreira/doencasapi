@@ -23,7 +23,7 @@ import {
   getInfographicData, getResourceData, getResourceSchema, getSources, getSourceStatus, getHealth,
   getGeoStates, getGeoMunicipalities
 } from './api';
-import { supabase, authReady } from './supabase';
+import { supabase } from './supabase';
 import Territory3DMap from './geo3d/Territory3DMap.jsx';
 import Facility3DMap from './geo3d/Facility3DMap.jsx';
 import { aggregateTerritorialTotals, getField } from './geo3d/territorialData.js';
@@ -38,7 +38,6 @@ const navItems = [
   { to: '/vacinacao', label: 'Vacinação', icon: Syringe },
   { to: '/analises', label: 'Infográfico', icon: BarChart3 },
   { to: '/fontes', label: 'Fontes e metodologia', icon: Database },
-  { to: '/salvos', label: 'Consultas salvas', icon: HeartPulse }
 ];
 
 function formatDate(value) {
@@ -256,47 +255,10 @@ function QueryField({ parameter, value, onChange }) {
   </div>;
 }
 
-function useAuth() {
-  const [user, setUser] = useState(null);
-  const [session, setSession] = useState(null);
-  const [loading, setLoading] = useState(true);
-  useEffect(() => {
-    if (!supabase) {
-      setLoading(false);
-      return undefined;
-    }
-    let active = true;
-    supabase.auth.getSession().then(({ data, error }) => {
-      if (!active) return;
-      const nextSession = error ? null : data.session || null;
-      setSession(nextSession);
-      setUser(nextSession?.user || null);
-      setLoading(false);
-    }).catch(() => {
-      if (active) {
-        setSession(null);
-        setUser(null);
-        setLoading(false);
-      }
-    });
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, next) => {
-      if (!active) return;
-      setSession(next || null);
-      setUser(next?.user || null);
-      setLoading(false);
-    });
-    return () => {
-      active = false;
-      listener.subscription.unsubscribe();
-    };
-  }, []);
-  return { user, session, loading };
-}
 
 function App() {
-  const { user, loading: authLoading } = useAuth();
+  const user = null;
   const [theme, setTheme] = useState(() => localStorage.getItem('healthdata-theme') || 'light');
-  const [preferencesLoaded, setPreferencesLoaded] = useState(false);
   const [mobileNav, setMobileNav] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
@@ -310,26 +272,10 @@ function App() {
     document.documentElement.dataset.theme = theme;
     localStorage.setItem('healthdata-theme', theme);
   }, [theme]);
-  useEffect(() => {
-    let active = true;
-    if (!user || !supabase) { setPreferencesLoaded(false); return () => { active = false; }; }
-    setPreferencesLoaded(false);
-    supabase.from('user_preferences').select('theme').eq('user_id', user.id).maybeSingle()
-      .then(({ data }) => { if (active && data?.theme) setTheme(data.theme); })
-      .finally(() => { if (active) setPreferencesLoaded(true); });
-    return () => { active = false; };
-  }, [user?.id]);
-  useEffect(() => {
-    if (!user || !supabase || !preferencesLoaded) return;
-    supabase.from('user_preferences').upsert({
-      user_id: user.id, theme, updated_at: new Date().toISOString()
-    }, { onConflict: 'user_id' });
-  }, [theme, user?.id, preferencesLoaded]);
   useEffect(() => setMobileNav(false), [location.pathname]);
 
   const toggleTheme = () => setTheme(value => value === 'light' ? 'dark' : 'light');
   
-  if (authLoading) return <AuthLoadingScreen />;
   
   return (
     <div className="app-shell">
@@ -388,14 +334,14 @@ function App() {
         </header>
         <div className="page-content" key={location.pathname}>
           <Routes>
-            <Route path="/" element={<DashboardPage onOpenAuth={() => {}} />} />
-            <Route path="/mapa" element={<MapPage user={user} onOpenAuth={() => setAuthOpen(true)} />} />
+            <Route path="/" element={<DashboardPage />} />
+            <Route path="/mapa" element={<MapPage user={user} onOpenAuth={() => {}} />} />
             <Route path="/rede" element={<NetworkPage user={user} onOpenAuth={() => setAuthOpen(true)} />} />
             <Route path="/epidemiologia" element={<EpidemiologyPage user={user} onOpenAuth={() => setAuthOpen(true)} />} />
             <Route path="/vacinacao" element={<VaccinationPage user={user} onOpenAuth={() => setAuthOpen(true)} />} />
             <Route path="/analises" element={<RenderErrorBoundary><AnalyticsPage /></RenderErrorBoundary>} />
             <Route path="/fontes" element={<SourcesPage />} />
-            <Route path="/salvos" element={<SavedQueriesPage user={user} onOpenAuth={() => setAuthOpen(true)} />} />
+            <Route path="/salvos" element={<div className="empty-state"><HeartPulse size={25} /><b>Consultas salvas indisponíveis</b><span>O acesso por contas foi removido desta plataforma.</span></div>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </div>
@@ -755,7 +701,7 @@ function FacilityMap({ rows, full = false, user, onOpenAuth, filters = {}, mapVi
   const captureMapView = useCallback(view => setMapView(view), []);
   const restoreLayers = useCallback(layers => setShowHeat(Boolean(layers?.find(layer => layer.key === 'facility-density')?.enabled)), []);
   const saveMapView = async () => {
-    if (!user) { onOpenAuth?.(); return; }
+    if (!user) { setMapSaveMessage('O salvamento vinculado a contas foi removido. O mapa continua disponível publicamente.'); return; }
     if (!supabase) { setMapSaveMessage('Salvar visualizações exige uma conta conectada ao Supabase. O mapa continua disponível.'); return; }
     const name = window.prompt('Nome desta visualização do mapa:', 'Minha visualização');
     if (!name?.trim()) return;
@@ -1051,7 +997,7 @@ function ResourceExplorer({ initialResource, allowedResources, user, onOpenAuth,
   }, [available, allowedSet, initialResource]);
   const selectedLabel = visibleResources.find(item => item.id === resource)?.label || title;
   const save = async () => {
-    if (!user) { onOpenAuth(); return; }
+    if (!user) { setSaveMessage('O salvamento vinculado a contas foi removido. A consulta continua disponível publicamente.'); return; }
     if (!supabase) { setSaveMessage('O salvamento de filtros exige a conexão com o Supabase.'); return; }
     const label = visibleResources.find(item => item.id === resource)?.label || resource;
     const cleanFilters = Object.fromEntries(Object.entries(params).filter(([, value]) => String(value ?? '').trim() !== ''));
@@ -1382,51 +1328,6 @@ function SavedQueriesPage({ user, onOpenAuth }) {
   </>;
 }
 
-function AuthLoadingScreen() {
-  return <div className="auth-gate-status" role="status"><span className="spinner-border" /><b>Verificando sua sessão…</b><small>Aguarde enquanto confirmamos seu acesso.</small></div>;
-}
-function AuthGateMessage() {
-  return <div className="auth-gate-status" role="alert"><ShieldCheck size={30} /><b>Autenticação indisponível</b><small>O serviço de autenticação não está configurado. Entre em contato com o responsável pela plataforma.</small></div>;
-}
-function AuthDialog({ user, onClose, required = false }) {
-  const [mode, setMode] = useState('login');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState('');
-  const submit = async event => {
-    event.preventDefault(); setLoading(true); setMessage('');
-    if (!supabase) { setMessage('Supabase não configurado. Defina as variáveis públicas do projeto.'); setLoading(false); return; }
-    try {
-      let result;
-      if (mode === 'login') result = await supabase.auth.signInWithPassword({ email, password });
-      else if (mode === 'signup') result = await supabase.auth.signUp({ email, password });
-      else result = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
-      setMessage(result?.error?.message || (mode === 'login' ? 'Login realizado.' : mode === 'signup' ? 'Cadastro iniciado. Confira seu e-mail se a confirmação estiver habilitada.' : 'Instruções de recuperação enviadas, caso o endereço esteja cadastrado.'));
-      if (!result?.error && mode === 'login') window.setTimeout(onClose, 500);
-    } catch (error) { setMessage(error.message || 'Não foi possível concluir a operação de autenticação.'); }
-    finally { setLoading(false); }
-  };
-  const signInWithGoogle = async () => {
-    if (!supabase) { setMessage('Supabase não configurado. Defina as variáveis públicas do projeto.'); return; }
-    setLoading(true);
-    setMessage('');
-    try {
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: { redirectTo: window.location.origin }
-      });
-      if (error) setMessage(error.message || 'Não foi possível iniciar o acesso com Google.');
-    } catch (error) {
-      setMessage(error.message || 'Não foi possível iniciar o acesso com Google.');
-    } finally {
-      setLoading(false);
-    }
-  };
-  const logout = async () => { if (supabase) await supabase.auth.signOut(); onClose(); };
-  const title = mode === 'login' ? 'Acesse sua conta' : mode === 'signup' ? 'Criar conta' : 'Recuperar acesso';
-  return <div className="dialog-backdrop" role="presentation" onMouseDown={event => !required && event.target === event.currentTarget && onClose()}><div className="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="auth-title"><div className="auth-brand-lockup"><svg viewBox="0 0 64 64" role="img" aria-label="Símbolo Saúde em Dados" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="58" height="58" rx="15" fill="#F28C18"/><path d="M25 13h14v12h12v14H39v12H25V39H13V25h12z" fill="#fff"/><path d="M10 45h12l5-8 7 13 7-13 4 8h9" fill="none" stroke="#D9432F" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Saúde em Dados</strong></span></div>{!required && <button className="dialog-close" onClick={onClose} aria-label="Fechar"><X size={18} /></button>}{user ? <><span className="auth-icon"><Users size={22} /></span><h2 id="auth-title">Sua conta</h2><p className="auth-subtitle">Sessão conectada como {user.email}.</p><button className="btn-outline-custom w-100 justify-content-center" onClick={logout}><LogOut size={15} /> Sair da conta</button></> : <><span className="auth-icon"><ShieldCheck size={22} /></span><h2 id="auth-title">{title}</h2><p className="auth-subtitle">Salve filtros e consultas para continuar sua análise depois.</p>{mode !== 'reset' && <><button type="button" className="btn-outline-custom w-100 justify-content-center" onClick={signInWithGoogle} disabled={loading}><Globe2 size={15} /> Continuar com Google</button><div className="auth-divider"><span>ou continue com e-mail</span></div></>}<form onSubmit={submit}><div className="field-wrap"><label htmlFor="auth-email">E-mail</label><input id="auth-email" type="email" className="form-control" required value={email} onChange={event => setEmail(event.target.value)} /></div>{mode !== 'reset' && <div className="field-wrap"><label htmlFor="auth-password">Senha</label><input id="auth-password" type="password" minLength="8" className="form-control" required value={password} onChange={event => setPassword(event.target.value)} /></div>}<button className="btn-primary-custom w-100 justify-content-center" disabled={loading}>{loading ? <span className="spinner-border spinner-border-sm" /> : <LogIn size={15} />}{mode === 'login' ? 'Entrar' : mode === 'signup' ? 'Cadastrar' : 'Enviar instruções'}</button></form><div className="auth-mode-links"><button className="auth-mode-toggle" onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setMessage(''); }}>{mode === 'login' ? 'Ainda não tem conta? Criar acesso' : 'Voltar para entrar'}</button>{mode === 'login' && <button className="auth-mode-toggle" onClick={() => { setMode('reset'); setMessage(''); }}>Esqueci minha senha</button>}</div></>}{message && <div className="auth-message" role="status">{message}</div>}{!authReady && <small className="auth-config-note">Autenticação aguardando as variáveis públicas do Supabase.</small>}</div></div>;
-}
 function NotFound() { return <div className="empty-state not-found"><CircleHelp size={30} /><b>Página não encontrada</b><Link to="/">Voltar ao início <ArrowRight size={14} /></Link></div>; }
 
 export default App;
