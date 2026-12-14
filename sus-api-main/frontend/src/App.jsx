@@ -336,9 +336,9 @@ function App() {
           <Routes>
             <Route path="/" element={<DashboardPage />} />
             <Route path="/mapa" element={<MapPage user={user} onOpenAuth={() => {}} />} />
-            <Route path="/rede" element={<NetworkPage user={user} onOpenAuth={() => setAuthOpen(true)} />} />
-            <Route path="/epidemiologia" element={<EpidemiologyPage user={user} onOpenAuth={() => setAuthOpen(true)} />} />
-            <Route path="/vacinacao" element={<VaccinationPage user={user} onOpenAuth={() => setAuthOpen(true)} />} />
+            <Route path="/rede" element={<NetworkPage user={user} onOpenAuth={() => {}} />} />
+            <Route path="/epidemiologia" element={<EpidemiologyPage user={user} onOpenAuth={() => {}} />} />
+            <Route path="/vacinacao" element={<VaccinationPage user={user} onOpenAuth={() => {}} />} />
             <Route path="/analises" element={<RenderErrorBoundary><AnalyticsPage /></RenderErrorBoundary>} />
             <Route path="/fontes" element={<SourcesPage />} />
             <Route path="/salvos" element={<div className="empty-state"><HeartPulse size={25} /><b>Consultas salvas indisponíveis</b><span>O acesso por contas foi removido desta plataforma.</span></div>} />
