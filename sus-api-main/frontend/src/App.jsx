@@ -381,7 +381,7 @@ function ErrorPanel({ error, onRetry, resource, filters = {} }) {
               ? 'O problema está no serviço intermediário de consulta da plataforma, não nos seus filtros. Tente novamente em alguns minutos.'
               : error?.code === 'UPSTREAM_INVALID_RESPONSE'
                 ? 'A fonte oficial respondeu em formato inesperado. Nenhum dado desta consulta foi apresentado como atualizado.'
-                : 'Se o problema continuar, consulte o estado das integrações em “Fontes e metodologia”.';
+                : 'A fonte pode estar temporariamente instável. Seus filtros foram mantidos; tente novamente em instantes. O estado da conexão pode ser verificado pelo serviço de saúde em /api/sources/status.';
   return <div className="error-panel" role="alert">
     <AlertCircle size={20} />
     <div><b>Não foi possível concluir esta consulta</b><p>{message}</p><small>{help}</small>
