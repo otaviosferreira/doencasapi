@@ -328,7 +328,7 @@ function App() {
               <button className="icon-button" type="button" onClick={toggleTheme} title={theme === 'light' ? 'Ativar modo escuro' : 'Ativar modo claro'} aria-label="Alternar tema">
                 {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
               </button>
-              <span className="profile-button public-access-label"><span className="profile-avatar"><Users size={16} /></span><span className="profile-label">Acesso público</span></span>
+              
             </div>
           </div>
         </header>
