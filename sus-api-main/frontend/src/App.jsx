@@ -298,7 +298,6 @@ function App() {
   const [theme, setTheme] = useState(() => localStorage.getItem('healthdata-theme') || 'light');
   const [preferencesLoaded, setPreferencesLoaded] = useState(false);
   const [mobileNav, setMobileNav] = useState(false);
-  const [authOpen, setAuthOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
   useEffect(() => {
@@ -383,17 +382,13 @@ function App() {
               <button className="icon-button" type="button" onClick={toggleTheme} title={theme === 'light' ? 'Ativar modo escuro' : 'Ativar modo claro'} aria-label="Alternar tema">
                 {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
               </button>
-              <button className="profile-button" type="button" onClick={() => setAuthOpen(true)}>
-                <span className="profile-avatar">{user?.email?.slice(0, 1).toUpperCase() || <Users size={16} />}</span>
-                <span className="profile-label">{user ? user.email.split('@')[0] : 'Acessar conta'}</span>
-                <ChevronDown size={14} />
-              </button>
+              <span className="profile-button public-access-label"><span className="profile-avatar"><Users size={16} /></span><span className="profile-label">Acesso público</span></span>
             </div>
           </div>
         </header>
         <div className="page-content" key={location.pathname}>
           <Routes>
-            <Route path="/" element={<DashboardPage onOpenAuth={() => setAuthOpen(true)} />} />
+            <Route path="/" element={<DashboardPage onOpenAuth={() => {}} />} />
             <Route path="/mapa" element={<MapPage user={user} onOpenAuth={() => setAuthOpen(true)} />} />
             <Route path="/rede" element={<NetworkPage user={user} onOpenAuth={() => setAuthOpen(true)} />} />
             <Route path="/epidemiologia" element={<EpidemiologyPage user={user} onOpenAuth={() => setAuthOpen(true)} />} />
@@ -406,7 +401,6 @@ function App() {
         </div>
         <footer className="global-footer"><span>© {new Date().getFullYear()} Saúde em Dados</span><span>Dados públicos · Transparência · LGPD</span><a href="https://dadosabertos.saude.gov.br/" target="_blank" rel="noreferrer">Portal de Dados Abertos do SUS <ExternalLink size={12} /></a></footer>
       </main>
-      {authOpen && <AuthDialog user={user} onClose={() => setAuthOpen(false)} />}
     </div>
   );
 }
