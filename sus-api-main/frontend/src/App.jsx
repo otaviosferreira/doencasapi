@@ -37,7 +37,6 @@ const navItems = [
   { to: '/epidemiologia', label: 'Epidemiologia', icon: Activity },
   { to: '/vacinacao', label: 'Vacinação', icon: Syringe },
   { to: '/analises', label: 'Infográfico', icon: BarChart3 },
-  { to: '/fontes', label: 'Fontes e metodologia', icon: Database },
 ];
 
 function formatDate(value) {
@@ -340,7 +339,6 @@ function App() {
             <Route path="/epidemiologia" element={<EpidemiologyPage user={user} onOpenAuth={() => {}} />} />
             <Route path="/vacinacao" element={<VaccinationPage user={user} onOpenAuth={() => {}} />} />
             <Route path="/analises" element={<RenderErrorBoundary><AnalyticsPage /></RenderErrorBoundary>} />
-            <Route path="/fontes" element={<SourcesPage />} />
             <Route path="/salvos" element={<div className="empty-state"><HeartPulse size={25} /><b>Consultas salvas indisponíveis</b><span>O acesso por contas foi removido desta plataforma.</span></div>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
@@ -479,7 +477,7 @@ function DashboardPage({ onOpenAuth }) {
   return <>
     <PageHeading eyebrow="CENTRO DE INTELIGÊNCIA · BRASIL" title="Saúde pública, em perspectiva." description="Explore a estrutura da rede de saúde e os indicadores públicos do SUS a partir de fontes oficiais e rastreáveis." right={<div className="heading-date"><CalendarDays size={15} /> {new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })}</div>} />
     <section className="hero-panel">
-      <div className="hero-copy"><span className="hero-kicker"><span className="hero-kicker-dot" /> INTELIGÊNCIA TERRITORIAL EM SAÚDE</span><h2>Dados que revelam<br /><em>o território.</em></h2><p>Uma visão integrada de serviços, vigilância e vacinação para apoiar pesquisa, gestão e transparência pública.</p><div className="hero-actions"><Link to="/mapa" className="btn-primary-custom">Explorar mapa <ArrowRight size={16} /></Link><Link to="/fontes" className="btn-link-custom">Conhecer as fontes <ArrowRight size={15} /></Link></div></div>
+      <div className="hero-copy"><span className="hero-kicker"><span className="hero-kicker-dot" /> INTELIGÊNCIA TERRITORIAL EM SAÚDE</span><h2>Dados que revelam<br /><em>o território.</em></h2><p>Uma visão integrada de serviços, vigilância e vacinação para apoiar pesquisa, gestão e transparência pública.</p><div className="hero-actions"><Link to="/mapa" className="btn-primary-custom">Explorar mapa <ArrowRight size={16} /></Link></div></div>
       <HomeTerritoryMap hasQuery={Boolean(data)} data={data} />
     </section>
     <section className="quick-access-section" aria-labelledby="quick-access-title">
